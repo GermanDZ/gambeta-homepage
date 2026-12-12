@@ -1,0 +1,56 @@
+/* Themes. A theme is only a set of variables; add one by adding a block here
+   and its name in the generator's UI table and in site.js. The first three
+   mirror the voices of the program's own page; "Terminal" is a phosphor screen. */
+
+/* Calm: light, roomy, warm paper. The default. */
+:root, [data-theme="calm"] {
+  --bg: #fbfaf7; --fg: #1f2a33; --soft: #52626f; --head: #1f2a33; --brand: #1f2a33;
+  --card: #ffffff; --line: #e4e1da; --tint: #fff6ea; --code-bg: #f3f1ec;
+  --accent: #a85a12; --accent-fg: #ffffff; --link: #8a4709;
+  --ok: #2f7d5b; --ok-bg: #e8f4ee; --plan: #6a5a8a; --plan-bg: #eeeaf6;
+  --bar: rgba(251,250,247,.92); --bar-border: 1px solid #e4e1da;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif; --head-font: var(--font);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --head-case: none; --head-spacing: -.01em; --radius: .6rem; --card-top: 1px solid var(--line);
+}
+
+/* Midnight: calm, in the dark. Chosen automatically by a dark system setting. */
+[data-theme="midnight"] {
+  --bg: #0f1722; --fg: #e6edf3; --soft: #9fb0bf; --head: #ffffff; --brand: #ffffff;
+  --card: #16212f; --line: #263548; --tint: #1b2a3c; --code-bg: #0b121b;
+  --accent: #f0a04b; --accent-fg: #1a1205; --link: #f4b46b;
+  --ok: #5fd3a0; --ok-bg: #12332a; --plan: #b6a4e8; --plan-bg: #2a2342;
+  --bar: rgba(15,23,34,.92); --bar-border: 1px solid #263548;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif; --head-font: var(--font);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --head-case: none; --head-spacing: -.01em; --radius: .6rem; --card-top: 1px solid var(--line);
+}
+
+/* Control room: black and orange, condensed uppercase labels, like the nerdy page. */
+[data-theme="nerdy"] {
+  --bg: #050505; --fg: #f2e6d8; --soft: #c2a98c; --head: #ffb347; --brand: #ff7a00;
+  --card: #0d0b08; --line: #5a4228; --tint: #1a1208; --code-bg: #120e08;
+  --accent: #ff7a00; --accent-fg: #050505; --link: #ffb347;
+  --ok: #3ddc84; --ok-bg: #0e2a19; --plan: #ffb347; --plan-bg: #2a1c08;
+  --bar: rgba(5,5,5,.94); --bar-border: 2px solid #ff7a00;
+  --font: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  --head-font: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --head-case: uppercase; --head-spacing: .1em; --radius: 0; --card-top: 3px solid #ff7a00; --body-size: 1.1rem;
+}
+[data-theme="nerdy"] body { background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,122,0,.035) 3px 4px); font-stretch: condensed; }
+
+/* Terminal: green phosphor, monospace everywhere. */
+[data-theme="terminal"] {
+  --bg: #04100a; --fg: #b8f5cf; --soft: #7fc79b; --head: #5dff9a; --brand: #5dff9a;
+  --card: #06180f; --line: #1c5a36; --tint: #08241a; --code-bg: #020a06;
+  --accent: #5dff9a; --accent-fg: #021008; --link: #8dffb8;
+  --ok: #5dff9a; --ok-bg: #0a2a18; --plan: #ffd866; --plan-bg: #2a2408;
+  --bar: rgba(4,16,10,.95); --bar-border: 1px solid #1c5a36;
+  --font: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; --head-font: var(--font);
+  --mono: var(--font);
+  --head-case: none; --head-spacing: 0; --radius: 2px; --card-top: 1px solid var(--line); --body-size: .98rem;
+}
+[data-theme="terminal"] h1::before { content: "> "; color: var(--soft); }
+[data-theme="terminal"] h2::before { content: "## "; color: var(--soft); }
+[data-theme="terminal"] .hero h1::before { content: "$ "; }

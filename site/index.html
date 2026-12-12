@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gambeta: your own routes around IP blocking, with friends</title>
+<meta name="description" content="Gambeta is a small open-source program that sends the traffic your ISP blocks through a friend&#x27;s connection while the block lasts. Userspace, no admin rights, no server.">
+<link rel="alternate" hreflang="en" href="https://gambeta.germandz.com/"><link rel="alternate" hreflang="es" href="https://gambeta.germandz.com/es/"><link rel="alternate" hreflang="x-default" href="https://gambeta.germandz.com/"><link rel="canonical" href="https://gambeta.germandz.com/">
+<meta property="og:title" content="Gambeta: your own routes around IP blocking, with friends">
+<meta property="og:description" content="Gambeta is a small open-source program that sends the traffic your ISP blocks through a friend&#x27;s connection while the block lasts. Userspace, no admin rights, no server.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem("gambeta-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="midnight";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/themes.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Gambeta</a>
+  <nav class="main-nav" aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/manual/">Manual</a><a href="/tech/">Technical docs</a><a href="/downloads/">Downloads</a><a href="https://github.com/GermanDZ/gambeta">GitHub</a></nav>
+  <div class="tools">
+    <a class="lang" href="/es/" hreflang="es" lang="es">Español</a>
+    <details class="themes"><summary>Theme</summary><div class="menu" role="group" aria-label="Theme"><button type="button" data-theme-set="calm">Calm</button><button type="button" data-theme-set="midnight">Midnight</button><button type="button" data-theme-set="nerdy">Control room</button><button type="button" data-theme-set="terminal">Terminal</button></div></details>
+  </div>
+</header>
+<main id="main" class="">
+
+<div class="content">
+<section class="hero">
+  <p class="kicker">Open source · MIT · early</p>
+  <h1>Your own routes around IP blocking, <em>with friends</em>.</h1>
+  <p class="lead">When there's a LaLiga match, Spanish ISPs drop all traffic to the CDN addresses named in a court order. Those addresses also serve thousands of other sites, so your bank or a shop goes dark too. Gambeta notices a connection that gets no answer, sends that one through a friend's connection, and goes back to direct when the block ends.</p>
+  <p class="cta"><a class="btn primary" href="/downloads/">Download</a> <a class="btn" href="/manual/">Read the manual</a> <a class="btn ghost" href="https://github.com/GermanDZ/gambeta">Source code</a></p>
+</section>
+
+<section>
+  <h2>What it does</h2>
+  <div class="cards">
+    <article class="card"><h3>Reroutes the blocked IP</h3><p>Every new connection goes direct first. If it gets no answer in about 300 ms, Gambeta also tries through the friend, and the first to connect wins. An address that only the friend could reach is remembered as blocked for 30 minutes, then checked again in the background.</p><span class="tag built">built</span></article>
+    <article class="card"><h3>Friends lend exits</h3><p>A friend in another country, or on an ISP that isn't blocking, lends you their connection through an encrypted WireGuard tunnel. You can lend yours. You swap keys and addresses by hand, and invites over WhatsApp are what's planned.</p><span class="tag built">built, by hand</span> <span class="tag planned">invites: planned</span></article>
+    <article class="card"><h3>Runs as you</h3><p>One static program, started as a normal user, with no project server behind it. It doesn't use a TUN device or touch your routes, and it keeps its files in a single folder, so deleting the program and that folder is the whole uninstall.</p><span class="tag built">built</span></article>
+    <article class="card"><h3>Puts things back</h3><p>It saves your proxy setting before changing it and restores it on exit. If the process gets killed, browsers fall back to direct on their own, and <code>gambeta off</code> or the next start repairs the rest.</p><span class="tag built">built</span></article>
+    <article class="card"><h3>A page and a terminal view</h3><p>A local page lists the sites Gambeta rerouted and when each one came back. It has a calm voice for people who just want it to work and a control-room readout for the rest of us, in English or Spanish. <code>gambeta tui</code> gives the same facts in a terminal.</p><span class="tag built">built</span></article>
+    <article class="card"><h3>A probe for match days</h3><p><code>gambeta probe</code> records which addresses answer over time, so you can see what your ISP drops and when. The data stays on your disk.</p><span class="tag built">built</span></article>
+  </div>
+</section>
+
+<section>
+  <h2>How a blocked site comes back</h2>
+  <ol class="steps">
+    <li>Your browser asks Gambeta's local proxy, which listens on <code>127.0.0.1</code> only.</li>
+    <li>Gambeta dials the site directly. After about 300 ms without an answer it dials through your friend too.</li>
+    <li>If the friend got through and direct didn't, the IP goes in a blocked list and the next connections to it use the friend straight away.</li>
+    <li>In the background Gambeta tries direct again. When it works, the IP is released and the page shows when the site came back.</li>
+  </ol>
+  <p><a href="/tech/">More detail in the technical docs →</a></p>
+</section>
+
+<section class="note">
+  <h2>Status</h2>
+  <p>Gambeta's still early. You can run it, connect one friend by hand and get blocked sites rerouted. Joining from a WhatsApp message, picking a country, relays and finding friends after their IP changes are designed and not built. It's only about IP blocking. DNS blocking's out of scope, and it won't hide who you are from your friend or from the sites you visit. The <a href="/tech/#security">security notes</a> say what it doesn't cover.</p>
+</section>
+</div>
+</main>
+<footer class="foot">
+  <p>Gambeta is free software, MIT license. This site sets no cookies and keeps one thing in your browser, the theme you pick.</p>
+  <p><a href="https://github.com/GermanDZ/gambeta">Source code</a> · <a href="https://github.com/GermanDZ/gambeta/issues">Report a problem</a> · <a href="https://github.com/GermanDZ/gambeta/blob/main/LICENSE">MIT</a></p>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

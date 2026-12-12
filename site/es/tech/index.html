@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentación técnica · Gambeta</title>
+<meta name="description" content="Cómo está construido Gambeta: un programa Go en espacio de usuario con proxy local, la carrera de Guard, WireGuard en espacio de usuario, salidas, el proxy del sistema y su modelo de seguridad.">
+<link rel="alternate" hreflang="en" href="https://gambeta.germandz.com/tech/"><link rel="alternate" hreflang="es" href="https://gambeta.germandz.com/es/tech/"><link rel="alternate" hreflang="x-default" href="https://gambeta.germandz.com/tech/"><link rel="canonical" href="https://gambeta.germandz.com/es/tech/">
+<meta property="og:title" content="Documentación técnica · Gambeta">
+<meta property="og:description" content="Cómo está construido Gambeta: un programa Go en espacio de usuario con proxy local, la carrera de Guard, WireGuard en espacio de usuario, salidas, el proxy del sistema y su modelo de seguridad.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem("gambeta-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="midnight";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/themes.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <a class="brand" href="/es/"><span class="mark" aria-hidden="true"></span>Gambeta</a>
+  <nav class="main-nav" aria-label="Main"><a href="/es/">Inicio</a><a href="/es/manual/">Manual</a><a href="/es/tech/" aria-current="page">Documentación técnica</a><a href="/es/downloads/">Descargas</a><a href="https://github.com/GermanDZ/gambeta">GitHub</a></nav>
+  <div class="tools">
+    <a class="lang" href="/tech/" hreflang="en" lang="en">English</a>
+    <details class="themes"><summary>Tema</summary><div class="menu" role="group" aria-label="Tema"><button type="button" data-theme-set="calm">Calmo</button><button type="button" data-theme-set="midnight">Medianoche</button><button type="button" data-theme-set="nerdy">Sala de control</button><button type="button" data-theme-set="terminal">Terminal</button></div></details>
+  </div>
+</header>
+<main id="main" class="with-toc">
+<nav class="toc" aria-label="En esta página"><ul><li><a href="#overview">Resumen</a></li><li><a href="#journey">El viaje de una conexión</a></li><li><a href="#parts">Partes</a></li><li><a href="#guard">Guard</a></li><li><a href="#exits">Salidas</a></li><li><a href="#system-proxy">Proxy del sistema</a></li><li><a href="#security">Seguridad</a></li><li><a href="#decisions">Decisiones</a></li><li><a href="#build">Compilar y contribuir</a></li><li><a href="#docs">Documentación completa</a></li></ul></nav>
+<div class="content">
+<h1>Documentación técnica</h1>
+<p class="lead">Gambeta es un pequeño programa en Go que corre en espacio de usuario. Esta página es la versión corta. La documentación completa vive en el repositorio junto al código, y cada parte dice qué está <span class="tag built">hecho</span> y qué está <span class="tag planned">planeado</span>. Esa documentación está en inglés.</p>
+
+<h2 id="overview">Resumen</h2>
+<ul>
+ <li>Un binario estático por sistema operativo y arquitectura (Linux, macOS y Windows, en amd64 y arm64), sin cgo.</li>
+ <li>Un proxy local HTTP y SOCKS5, y <code>wireguard-go</code> sobre el netstack de gVisor. No hay dispositivo TUN, ni rutas, ni permisos de administrador.</li>
+ <li>Todo el estado vive en una carpeta. La configuración de proxy del sistema es lo único que se escribe en otro sitio, y se respalda antes.</li>
+ <li>El proyecto no tiene servidor de coordinación, ni relevo por defecto, ni host DHT o STUN.</li>
+ <li>Cada dependencia nueva se justifica en una decisión escrita, para que el código siga siendo lo bastante pequeño para que un amigo lo lea.</li>
+</ul>
+
+<h2 id="journey">El viaje de una conexión</h2>
+<ol class="steps">
+ <li>Gambeta arranca, repara cualquier configuración de proxy que haya dejado una caída, inicia su proxy y su túnel, y apunta el sistema a su archivo PAC (<code>PROXY 127.0.0.1:18080; DIRECT</code>).</li>
+ <li>El navegador le pide al proxy en <code>127.0.0.1:18080</code> la dirección <code>shop.example:443</code>. HTTP CONNECT, HTTP simple y SOCKS5 comparten el puerto y se distinguen por el primer byte.</li>
+ <li>Guard busca la IP en su caché de bloqueadas. Si no está, marca en directo, y si en unos 300 ms no hubo respuesta marca también por el túnel. Gana el primero que conecta.</li>
+ <li>Por el túnel los bytes viajan cifrados, con WireGuard, hasta el Gambeta de un amigo.</li>
+ <li>El Gambeta del amigo, que hace de salida, abre una conexión común hacia el sitio desde su propio sistema operativo.</li>
+ <li>Guard registra el desvío y la página lista el sitio. Cuando lo directo vuelve a funcionar, se libera la IP.</li>
+ <li>Al salir, o después de un kill, el proxy del sistema vuelve a lo que era.</li>
+</ol>
+
+<h2 id="parts">Partes</h2>
+<table>
+ <tr><th>Parte</th><th>Qué hace</th><th>Estado</th></tr>
+ <tr><td>Proxy</td><td>HTTP CONNECT, HTTP simple y SOCKS5 en un puerto de loopback. Toda conexión saliente pasa por una interfaz <code>Dialer</code>.</td><td><span class="tag built">hecho</span></td></tr>
+ <tr><td>Guard</td><td>Corre la carrera directo contra túnel, mantiene la caché de bloqueadas, vuelve a comprobar en segundo plano y se puede activar y desactivar.</td><td><span class="tag built">hecho</span></td></tr>
+ <tr><td>Túnel</td><td>wireguard-go sobre netstack. La clave y la IP de túnel salen de una semilla Ed25519. Un par, configurado a mano.</td><td><span class="tag built">hecho</span></td></tr>
+ <tr><td>Salida</td><td>Termina las conexiones de los amigos en el netstack y las vuelve a marcar con sockets del sistema, detrás de salvaguardas.</td><td><span class="tag built">hecho</span></td></tr>
+ <tr><td>Proxy del sistema</td><td>Copia, PAC, restauración, reparación tras una caída, <code>gambeta off</code>. Backends para macOS, Windows y GNOME.</td><td><span class="tag built">hecho</span></td></tr>
+ <tr><td>Página local y TUI</td><td>Página renderizada en el servidor sobre loopback, con voces calma y nerdy en español e inglés, y una vista de terminal de solo lectura.</td><td><span class="tag built">hecho</span></td></tr>
+ <tr><td>Probe</td><td>Mide un día de partido a lo largo del tiempo.</td><td><span class="tag built">hecho</span></td></tr>
+ <tr><td>Invitaciones, permisos, <code>use</code></td><td>Invitaciones por WhatsApp, permiso por dispositivo, elegir un país.</td><td><span class="tag planned">planeado</span></td></tr>
+ <tr><td>Conectividad, relevos, descubrimiento</td><td>Atravesar NAT, relevos a través de amigos, encontrar amigos tras un cambio de IP.</td><td><span class="tag planned">planeado</span></td></tr>
+ <tr><td>Puerta de enlace, todo el dispositivo</td><td>nftables con WireGuard del kernel, y TUN. Pide permisos de administrador y es opcional.</td><td><span class="tag planned">planeado</span></td></tr>
+</table>
+
+<h2 id="guard">Guard</h2>
+<p>Una conexión bloqueada se ve como un saludo TCP que no recibe ninguna respuesta, porque el operador simplemente descarta los paquetes. Guard es un <code>Dialer</code> que envuelve uno directo y uno de túnel. Resuelve los nombres él mismo, así que su caché y su carrera trabajan con direcciones IP.</p>
+<ul>
+ <li>Acierto en caché: va directo al túnel.</li>
+ <li>Carrera: marca en directo, y tras la demora de carrera (300 ms por defecto) marca también por el túnel. Gana el primero que conecta y se cierra el otro.</li>
+ <li>Aprende: si ganó el túnel y lo directo falló hacia la misma IP, la marca bloqueada por 30 minutos. Vuelve a comprobar en segundo plano y la libera cuando lo directo conecta.</li>
+ <li>Si fallan los dos, el destino está caído. No se marca nada.</li>
+</ul>
+
+<h2 id="exits">Salidas</h2>
+<p>La conexión de un amigo llega por WireGuard al netstack en espacio de usuario de la salida, dirigida a su propia IP de túnel en el puerto 1080 como una petición SOCKS5. La salida la termina ahí y abre un socket nuevo y común hacia el destino. Por eso no hace falta <code>ip_forward</code>, ni regla NAT, ni permisos de administrador. Las salvaguardas: viene apagada, solo la puede usar el par configurado, el puerto 25 se rechaza, y los destinos de la máquina o la red del dueño se rechazan después de resolver el nombre (loopback, privadas, link-local, CGNAT, y sus formas IPv6 y mapeadas). El registro tiene claves, horarios y bytes, sin destinos.</p>
+
+<h2 id="system-proxy">Proxy del sistema</h2>
+<p>Es el único cambio que puede perjudicar a alguien: si Gambeta muere mientras el sistema apunta a él, una persona puede quedarse sin internet. Por eso la configuración va a un archivo de copia antes de cambiarla, y el PAC cae a <code>DIRECT</code>. El siguiente arranque o <code>gambeta off</code> restaura la copia solo si el sistema sigue apuntando al PAC de Gambeta, así que un ajuste que alguien cambió en el medio queda como lo dejó. Un proxy que no es de Gambeta se deja como está, y lo mismo uno que está detrás de un agente que inspecciona TLS.</p>
+
+<h2 id="security">Seguridad</h2>
+<ul>
+ <li>La página y el proxy escuchan en loopback. La página verifica el encabezado <code>Host</code> contra el rebinding de DNS, y cada petición que cambia estado lleva un token por ejecución.</li>
+ <li>Entre amigos el tráfico es WireGuard. Tu operador ve UDP hacia la dirección de tu amigo y no puede leer lo que va adentro. El dueño de la salida sí puede ver adónde te conectas.</li>
+ <li>Gambeta no te vuelve anónimo y no ayuda con el bloqueo a nivel de DNS.</li>
+ <li>Gambeta por sí mismo no envía nada al proyecto, porque el proyecto no tiene un servidor adonde mandarlo.</li>
+</ul>
+<p>El modelo de amenazas y los límites de confianza están en <a href="https://github.com/GermanDZ/gambeta/blob/main/docs/security.md">Security and privacy</a>.</p>
+
+<h2 id="decisions">Decisiones</h2>
+<p>Cada decisión de diseño es un archivo corto en <a href="https://github.com/GermanDZ/gambeta/blob/main/docs/decisions/">docs/decisions</a> con su contexto, la decisión y las consecuencias. Solo se agregan, y una posterior puede reemplazar a una anterior. Para empezar sirven las de lenguaje y dependencias, solo espacio de usuario, la página local y la regla de no tener servidor.</p>
+
+<h2 id="build">Compilar y contribuir</h2>
+<pre><code>git clone https://github.com/GermanDZ/gambeta.git
+cd gambeta
+make build     # bin/gambeta
+make check     # formato, vet, pruebas, compilación
+make smoke     # ejecuta el binario en loopback y pide su página</code></pre>
+<p>Hace falta Go 1.26 o posterior y <code>make</code>. Las pruebas usan carpetas de estado temporales, loopback, nodos WireGuard en proceso y un proxy de sistema falso, así que nunca tocan tu proxy real, internet ni root. El trabajo se divide en tareas pequeñas, y el repositorio tiene todo lo que necesita un colaborador. Empieza por <a href="https://github.com/GermanDZ/gambeta/blob/main/CLAUDE.md">el archivo de inicio</a> y <a href="https://github.com/GermanDZ/gambeta/blob/main/docs/process.md">cómo trabajamos</a>.</p>
+
+<h2 id="docs">Documentación completa</h2>
+<p>Está en inglés.</p>
+<table>
+ <tr><th>Documento</th><th>Cubre</th></tr>
+ <tr><td><a href="https://github.com/GermanDZ/gambeta/blob/main/docs/vision.md">Vision</a></td><td>El problema, para quién es, alcance, medidas</td></tr>
+ <tr><td><a href="https://github.com/GermanDZ/gambeta/blob/main/docs/proposal.md">Proposal</a></td><td>El diseño completo, con detalle de protocolo</td></tr>
+ <tr><td><a href="https://github.com/GermanDZ/gambeta/blob/main/docs/architecture.md">Architecture</a></td><td>Las partes y las interfaces entre ellas</td></tr>
+ <tr><td><a href="https://github.com/GermanDZ/gambeta/blob/main/docs/how-it-works/README.md">How it works</a></td><td>Una página por mecanismo: proxy, túnel, Guard, salidas, proxy del sistema, ciclo de vida, interfaz local, carpeta de estado, probe</td></tr>
+ <tr><td><a href="https://github.com/GermanDZ/gambeta/blob/main/docs/security.md">Security</a></td><td>Modelo de amenazas, límites de confianza, privacidad</td></tr>
+ <tr><td><a href="https://github.com/GermanDZ/gambeta/blob/main/docs/principles.md">Principles</a></td><td>Por qué tiene esta forma</td></tr>
+ <tr><td><a href="https://github.com/GermanDZ/gambeta/blob/main/docs/testing.md">Testing</a></td><td>Cómo se prueba un programa de red sin conexión y sin root</td></tr>
+ <tr><td><a href="https://github.com/GermanDZ/gambeta/blob/main/docs/gotchas.md">Gotchas</a></td><td>Trampas ya encontradas</td></tr>
+</table>
+</div>
+</main>
+<footer class="foot">
+  <p>Gambeta es software libre, licencia MIT. Este sitio no usa cookies y guarda una sola cosa en tu navegador, el tema que elijas.</p>
+  <p><a href="https://github.com/GermanDZ/gambeta">Código fuente</a> · <a href="https://github.com/GermanDZ/gambeta/issues">Informar un problema</a> · <a href="https://github.com/GermanDZ/gambeta/blob/main/LICENSE">MIT</a></p>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

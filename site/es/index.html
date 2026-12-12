@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gambeta: tus propias rutas alrededor del bloqueo de IP, con amigos</title>
+<meta name="description" content="Gambeta es un pequeño programa de código abierto que envía por la conexión de un amigo el tráfico que tu operador bloquea, mientras dura el bloqueo. Espacio de usuario, sin permisos de administrador, sin servidor.">
+<link rel="alternate" hreflang="en" href="https://gambeta.germandz.com/"><link rel="alternate" hreflang="es" href="https://gambeta.germandz.com/es/"><link rel="alternate" hreflang="x-default" href="https://gambeta.germandz.com/"><link rel="canonical" href="https://gambeta.germandz.com/es/">
+<meta property="og:title" content="Gambeta: tus propias rutas alrededor del bloqueo de IP, con amigos">
+<meta property="og:description" content="Gambeta es un pequeño programa de código abierto que envía por la conexión de un amigo el tráfico que tu operador bloquea, mientras dura el bloqueo. Espacio de usuario, sin permisos de administrador, sin servidor.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem("gambeta-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="midnight";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/themes.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <a class="brand" href="/es/"><span class="mark" aria-hidden="true"></span>Gambeta</a>
+  <nav class="main-nav" aria-label="Main"><a href="/es/" aria-current="page">Inicio</a><a href="/es/manual/">Manual</a><a href="/es/tech/">Documentación técnica</a><a href="/es/downloads/">Descargas</a><a href="https://github.com/GermanDZ/gambeta">GitHub</a></nav>
+  <div class="tools">
+    <a class="lang" href="/" hreflang="en" lang="en">English</a>
+    <details class="themes"><summary>Tema</summary><div class="menu" role="group" aria-label="Tema"><button type="button" data-theme-set="calm">Calmo</button><button type="button" data-theme-set="midnight">Medianoche</button><button type="button" data-theme-set="nerdy">Sala de control</button><button type="button" data-theme-set="terminal">Terminal</button></div></details>
+  </div>
+</header>
+<main id="main" class="">
+
+<div class="content">
+<section class="hero">
+  <p class="kicker">Código abierto · MIT · en desarrollo</p>
+  <h1>Tus propias rutas alrededor del bloqueo de IP, <em>con amigos</em>.</h1>
+  <p class="lead">Cuando hay partido de LaLiga, los operadores españoles cortan todo el tráfico hacia las IP de CDN que nombra una orden judicial. Esas IP sirven también a miles de otros sitios, así que se cae tu banco o una tienda. Gambeta detecta una conexión que no recibe respuesta, la envía por la conexión de un amigo y vuelve a directo cuando termina el bloqueo.</p>
+  <p class="cta"><a class="btn primary" href="/es/downloads/">Descargar</a> <a class="btn" href="/es/manual/">Leer el manual</a> <a class="btn ghost" href="https://github.com/GermanDZ/gambeta">Código fuente</a></p>
+</section>
+
+<section>
+  <h2>Qué hace</h2>
+  <div class="cards">
+    <article class="card"><h3>Desvía la IP bloqueada</h3><p>Cada conexión nueva sale primero en directo. Si en unos 300 ms no hay respuesta, Gambeta prueba también por el amigo y gana el primero que conecta. Una dirección a la que solo llegó el amigo queda marcada como bloqueada 30 minutos, y después se vuelve a comprobar en segundo plano.</p><span class="tag built">hecho</span></article>
+    <article class="card"><h3>Los amigos prestan salidas</h3><p>Un amigo en otro país, o con un operador que no bloquea, te presta su conexión por un túnel WireGuard cifrado. Tú puedes prestar la tuya. Por ahora las claves y direcciones se intercambian a mano. Las invitaciones por WhatsApp están en el plan.</p><span class="tag built">hecho, a mano</span> <span class="tag planned">invitaciones: planeado</span></article>
+    <article class="card"><h3>Corre con tus permisos</h3><p>Un programa estático, que arranca como usuario normal. No usa dispositivo TUN ni cambia rutas, y guarda sus archivos en una sola carpeta. Si borras el programa y esa carpeta, desaparece. El proyecto no tiene ningún servidor.</p><span class="tag built">hecho</span></article>
+    <article class="card"><h3>Deja todo en su lugar</h3><p>Guarda tu configuración de proxy antes de tocarla y la restaura al salir. Si matan el proceso, los navegadores vuelven solos a directo, y <code>gambeta off</code> o el siguiente arranque reparan el resto.</p><span class="tag built">hecho</span></article>
+    <article class="card"><h3>Una página y una vista de terminal</h3><p>Una página local lista los sitios que Gambeta desvió y cuándo volvió cada uno. Tiene una voz calma para quien solo quiere que funcione y una lectura de sala de control para el resto, en español o en inglés. <code>gambeta tui</code> muestra lo mismo en la terminal.</p><span class="tag built">hecho</span></article>
+    <article class="card"><h3>Un probe para días de partido</h3><p><code>gambeta probe</code> registra qué direcciones responden a lo largo del tiempo, para ver qué corta tu operador y cuándo. Los datos se quedan en tu disco.</p><span class="tag built">hecho</span></article>
+  </div>
+</section>
+
+<section>
+  <h2>Cómo vuelve un sitio bloqueado</h2>
+  <ol class="steps">
+    <li>Tu navegador le pide la conexión al proxy local de Gambeta, que escucha solo en <code>127.0.0.1</code>.</li>
+    <li>Gambeta marca el sitio en directo. Si en unos 300 ms no hay respuesta, marca también por tu amigo.</li>
+    <li>Si el amigo pasó y lo directo no, la IP entra en la lista de bloqueadas y las siguientes conexiones van por el amigo desde el primer momento.</li>
+    <li>En segundo plano Gambeta vuelve a probar en directo. Cuando funciona, libera la IP y la página muestra cuándo volvió el sitio.</li>
+  </ol>
+  <p><a href="/es/tech/">Más detalle en la documentación técnica →</a></p>
+</section>
+
+<section class="note">
+  <h2>Estado</h2>
+  <p>Gambeta está en desarrollo. Puedes ejecutarlo, conectar a un amigo a mano y desviar los sitios bloqueados. Unirse desde un mensaje de WhatsApp, elegir un país, los relevos y encontrar amigos cuando les cambia la IP están diseñados y sin construir. Solo trata el bloqueo por IP. El bloqueo por DNS queda fuera, y no te oculta ante tu amigo ni ante los sitios que visitas. Los detalles están en las <a href="/es/tech/#security">notas de seguridad</a>.</p>
+</section>
+</div>
+</main>
+<footer class="foot">
+  <p>Gambeta es software libre, licencia MIT. Este sitio no usa cookies y guarda una sola cosa en tu navegador, el tema que elijas.</p>
+  <p><a href="https://github.com/GermanDZ/gambeta">Código fuente</a> · <a href="https://github.com/GermanDZ/gambeta/issues">Informar un problema</a> · <a href="https://github.com/GermanDZ/gambeta/blob/main/LICENSE">MIT</a></p>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

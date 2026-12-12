@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual: cómo usar Gambeta · Gambeta</title>
+<meta name="description" content="Cómo iniciar y detener Gambeta, leer su página, conectar la salida de un amigo, activar Guard, usar la vista de terminal, ejecutar el probe y resolver problemas comunes.">
+<link rel="alternate" hreflang="en" href="https://gambeta.germandz.com/manual/"><link rel="alternate" hreflang="es" href="https://gambeta.germandz.com/es/manual/"><link rel="alternate" hreflang="x-default" href="https://gambeta.germandz.com/manual/"><link rel="canonical" href="https://gambeta.germandz.com/es/manual/">
+<meta property="og:title" content="Manual: cómo usar Gambeta · Gambeta">
+<meta property="og:description" content="Cómo iniciar y detener Gambeta, leer su página, conectar la salida de un amigo, activar Guard, usar la vista de terminal, ejecutar el probe y resolver problemas comunes.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem("gambeta-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="midnight";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/themes.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <a class="brand" href="/es/"><span class="mark" aria-hidden="true"></span>Gambeta</a>
+  <nav class="main-nav" aria-label="Main"><a href="/es/">Inicio</a><a href="/es/manual/" aria-current="page">Manual</a><a href="/es/tech/">Documentación técnica</a><a href="/es/downloads/">Descargas</a><a href="https://github.com/GermanDZ/gambeta">GitHub</a></nav>
+  <div class="tools">
+    <a class="lang" href="/manual/" hreflang="en" lang="en">English</a>
+    <details class="themes"><summary>Tema</summary><div class="menu" role="group" aria-label="Tema"><button type="button" data-theme-set="calm">Calmo</button><button type="button" data-theme-set="midnight">Medianoche</button><button type="button" data-theme-set="nerdy">Sala de control</button><button type="button" data-theme-set="terminal">Terminal</button></div></details>
+  </div>
+</header>
+<main id="main" class="with-toc">
+<nav class="toc" aria-label="En esta página"><ul><li><a href="#start">Iniciarlo</a></li><li><a href="#stop">Detenerlo y dejar todo en su lugar</a></li><li><a href="#page">La página</a></li><li><a href="#friend">Conectar a un amigo</a></li><li><a href="#guard">Guard activado y desactivado</a></li><li><a href="#tui">Vista de terminal</a></li><li><a href="#probe">Medir un día de partido</a></li><li><a href="#folder">Dónde guarda las cosas</a></li><li><a href="#trouble">Problemas comunes</a></li></ul></nav>
+<div class="content">
+<h1>Manual</h1>
+<p class="lead">Los comandos van en una terminal: Terminal en macOS, una consola en Linux, PowerShell en Windows. Todo lo que está aquí está hecho y funciona como se describe.</p>
+
+<h2 id="start">Iniciarlo</h2>
+<ol class="steps">
+ <li><a href="/es/downloads/">Descarga</a> el programa para tu sistema y descomprímelo. En macOS y Linux ejecuta <code>chmod +x gambeta</code> una vez.</li>
+ <li>Ejecuta <pre><code>./gambeta</code></pre> Abre su página en el navegador y apunta el proxy del sistema hacia sí mismo.</li>
+ <li>Navega como siempre. Hasta que añadas la conexión de un amigo todo sale directo, y la página lo dice.</li>
+</ol>
+<table>
+ <tr><th>Opción</th><th>Qué hace</th></tr>
+ <tr><td><code>--no-browser</code></td><td>No abre la página, imprime su dirección.</td></tr>
+ <tr><td><code>--manual</code></td><td>No cambia ninguna configuración del sistema. Imprime la dirección del proxy (<code>127.0.0.1:18080</code>) y la pones tú en tu navegador o aplicación.</td></tr>
+ <tr><td><code>--force-system-proxy</code></td><td>Toma un proxy o archivo PAC que ya esté configurado, y lo restaura al salir.</td></tr>
+ <tr><td><code>--proxy-port &lt;n&gt;</code></td><td>Usa otro puerto distinto de 18080. Con <code>0</code> elige uno libre.</td></tr>
+ <tr><td><code>--wg-port &lt;n&gt;</code></td><td>Fija el puerto UDP al que se conectan tus amigos. Se recuerda para el próximo arranque.</td></tr>
+</table>
+<p>Si ya hay una configuración de proxy que Gambeta no hizo, la deja como está, funciona en modo manual y lo dice. Pasa lo mismo si la configuración la administra tu empresa.</p>
+
+<h2 id="stop">Detenerlo y dejar todo en su lugar</h2>
+<ol class="steps">
+ <li>Pulsa <kbd>Ctrl</kbd>+<kbd>C</kbd> en la terminal donde corre. Restaura tu configuración anterior de proxy y termina.</li>
+ <li>Si lo mataron o se cortó la luz, ejecuta <pre><code>./gambeta off</code></pre> Restaura la configuración que Gambeta encontró, esté corriendo o no. Arrancar Gambeta otra vez hace la misma reparación. Mientras tanto los navegadores vuelven solos a una conexión directa.</li>
+</ol>
+<p>Para quitar Gambeta ejecuta <code>gambeta off</code> y borra el programa y la <a href="#folder">carpeta de estado</a>.</p>
+
+<h2 id="page">La página</h2>
+<p>Gambeta sirve una página en tu propio ordenador, en una dirección <code>127.0.0.1</code> que cambia en cada ejecución y se imprime al arrancar. Muestra si Gambeta funciona, si Guard tiene un amigo para usar, cuántos bytes pasaron por cada ruta, y los sitios que desvió con la hora en que volvió cada uno.</p>
+<p>La página tiene dos voces y dos idiomas. <strong>Calma</strong> va paso a paso para quien no trabaja con ordenadores, y explica cómo apagar Gambeta. <strong>Nerdy</strong> es una lectura de sala de control. Los enlaces de arriba cambian voz e idioma, y Gambeta recuerda la elección.</p>
+
+<h2 id="friend">Conectar a un amigo</h2>
+<p>Un amigo te presta una salida: su Gambeta abre conexiones a internet por ti, desde su propia línea. Por ahora se configura a mano, una vez, en los dos ordenadores.</p>
+<ol class="steps">
+ <li>Cada uno ejecuta <code>gambeta</code> una vez y después <pre><code>gambeta key</code></pre> Imprime tu clave pública y tu dirección de túnel. El arranque imprime además <code>gambeta: wireguard &lt;puerto&gt;</code>. Ese puerto UDP tiene que ser alcanzable desde tu amigo, así que ábrelo o redirígelo en tu router si hace falta.</li>
+ <li>Mandaos la clave pública y el <code>host:puerto</code> donde os pueden alcanzar, por un canal en el que confiéis.</li>
+ <li>Tú añades a tu amigo: <pre><code>gambeta peer set --key &lt;su clave pública&gt; --endpoint &lt;su host:puerto&gt;</code></pre> Tu amigo hace lo mismo con tu clave y tu dirección.</li>
+ <li>El amigo que presta enciende la salida: <pre><code>gambeta exit on</code></pre> Viene apagada, y solo la puede usar el par configurado.</li>
+ <li>Reinicia Gambeta de los dos lados. La configuración del par y de la salida se lee al arrancar.</li>
+</ol>
+<p><code>gambeta peer show</code> imprime el par, <code>gambeta peer rm</code> lo quita y <code>gambeta exit off</code> deja de prestar desde el próximo arranque.</p>
+<p>Una salida rechaza los destinos de la máquina y la red de su dueño, y el correo (puerto 25). Guarda un registro pequeño con la clave de tu amigo, horarios y bytes, sin destinos. El tráfico de tu amigo igual sale desde tu dirección de casa, así que presta solo a gente de confianza.</p>
+
+<h2 id="guard">Guard activado y desactivado</h2>
+<p>Guard es la parte que desvía los sitios bloqueados. Viene activado. Si no has añadido a un amigo no tiene adónde enviar el tráfico, y la página te lo dice.</p>
+<pre><code>gambeta guard off    # todas las conexiones salen directo
+gambeta guard on     # los sitios bloqueados se vuelven a desviar</code></pre>
+<p>Vale desde la próxima conexión, sin reiniciar. Hay dos valores que se pueden cambiar para una ejecución: <code>--guard-race</code> es cuánto puede tardar una conexión directa antes de probar también la ruta del amigo (300 ms por defecto), y <code>--guard-mark</code> es cuánto tiempo una IP bloqueada sigue yendo por el otro lado antes de comprobarla de nuevo (30 minutos).</p>
+
+<h2 id="tui">Vista de terminal</h2>
+<pre><code>gambeta tui          # en vivo, se actualiza cada segundo, q sale
+gambeta tui --once   # imprime un cuadro y termina</code></pre>
+<p>Lee el Gambeta que está corriendo y muestra bytes por ruta, Guard, salida, par y los sitios que se están desviando ahora. No cambia nada. <code>NO_COLOR=1</code> quita el color.</p>
+
+<h2 id="probe">Medir un día de partido</h2>
+<pre><code>gambeta probe --once https://example.com/            # una ronda
+gambeta probe --interval 1m --targets sites.txt      # una ronda por minuto hasta Ctrl-C
+gambeta probe --summary                              # cuándo no respondió cada dirección</code></pre>
+<p>Cada ronda resuelve cada destino y hace una conexión TCP a cada dirección IPv4 e IPv6, y escribe <code>connected</code>, <code>refused</code>, <code>timeout</code> o <code>error</code> en un archivo de la carpeta de estado. Un destino es una URL, un host o <code>host:puerto</code>, y <code>sites.txt</code> lleva uno por línea. Si todas las direcciones IPv6 dicen "network is unreachable", tu línea no tiene IPv6, y eso no se lee como un bloqueo.</p>
+
+<h2 id="folder">Dónde guarda las cosas</h2>
+<p>Una sola carpeta: <code>$GAMBETA_HOME</code> si la has definido; si no, una carpeta <code>.gambeta</code> junto al programa si existe (modo portable, útil en un pendrive); si no, <code>~/.gambeta</code>. Ahí están la clave WireGuard, el par, los ajustes, el registro de desvíos y la copia de tu configuración de proxy. La configuración de proxy del sistema es lo único que Gambeta cambia fuera de esa carpeta.</p>
+
+<h2 id="trouble">Problemas comunes</h2>
+<table>
+ <tr><th>Ves</th><th>Qué hacer</th></tr>
+ <tr><td>Sin internet después de que Gambeta se cayó</td><td>Ejecuta <code>gambeta off</code> o inicia Gambeta otra vez. Los navegadores también vuelven a directo tras una breve espera.</td></tr>
+ <tr><td><code>already running</code></td><td>Otro Gambeta usa esta carpeta de estado. Abre su página o deténlo primero.</td></tr>
+ <tr><td><code>127.0.0.1:18080 in use</code></td><td>Otro programa tiene el puerto. Pasa <code>--proxy-port 0</code> o un puerto libre.</td></tr>
+ <tr><td>Arranca en modo manual</td><td>El sistema ya tenía un proxy que no debe pisar, o algo en la red inspecciona el HTTPS (común en portátiles de trabajo). Lee la línea que imprime. Configura el proxy a mano, o usa <code>--force-system-proxy</code> si la configuración es tuya para pisar.</td></tr>
+ <tr><td>Un sitio bloqueado no se rescata</td><td>Mira la página. Hace falta Guard activado, un par, y el Gambeta de tu amigo corriendo con <code>exit on</code> y su puerto UDP alcanzable.</td></tr>
+ <tr><td>macOS no deja abrir el programa</td><td>Las compilaciones están sin firmar. Clic derecho en el archivo, Abrir y confirmar, o ejecuta <code>xattr -d com.apple.quarantine gambeta</code>.</td></tr>
+</table>
+<p>¿Sigue sin funcionar? <a href="https://github.com/GermanDZ/gambeta/issues">Abre una incidencia</a>.</p>
+
+</div>
+</main>
+<footer class="foot">
+  <p>Gambeta es software libre, licencia MIT. Este sitio no usa cookies y guarda una sola cosa en tu navegador, el tema que elijas.</p>
+  <p><a href="https://github.com/GermanDZ/gambeta">Código fuente</a> · <a href="https://github.com/GermanDZ/gambeta/issues">Informar un problema</a> · <a href="https://github.com/GermanDZ/gambeta/blob/main/LICENSE">MIT</a></p>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

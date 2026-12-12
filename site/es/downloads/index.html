@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargas · Gambeta</title>
+<meta name="description" content="Descarga Gambeta para macOS, Linux y Windows, o compilalo desde el código fuente.">
+<link rel="alternate" hreflang="en" href="https://gambeta.germandz.com/downloads/"><link rel="alternate" hreflang="es" href="https://gambeta.germandz.com/es/downloads/"><link rel="alternate" hreflang="x-default" href="https://gambeta.germandz.com/downloads/"><link rel="canonical" href="https://gambeta.germandz.com/es/downloads/">
+<meta property="og:title" content="Descargas · Gambeta">
+<meta property="og:description" content="Descarga Gambeta para macOS, Linux y Windows, o compilalo desde el código fuente.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem("gambeta-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="midnight";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/themes.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <a class="brand" href="/es/"><span class="mark" aria-hidden="true"></span>Gambeta</a>
+  <nav class="main-nav" aria-label="Main"><a href="/es/">Inicio</a><a href="/es/manual/">Manual</a><a href="/es/tech/">Documentación técnica</a><a href="/es/downloads/" aria-current="page">Descargas</a><a href="https://github.com/GermanDZ/gambeta">GitHub</a></nav>
+  <div class="tools">
+    <a class="lang" href="/downloads/" hreflang="en" lang="en">English</a>
+    <details class="themes"><summary>Tema</summary><div class="menu" role="group" aria-label="Tema"><button type="button" data-theme-set="calm">Calmo</button><button type="button" data-theme-set="midnight">Medianoche</button><button type="button" data-theme-set="nerdy">Sala de control</button><button type="button" data-theme-set="terminal">Terminal</button></div></details>
+  </div>
+</header>
+<main id="main" class="">
+
+<div class="content">
+<h1>Descargas</h1>
+<p class="lead">Gambeta es un solo archivo. Elige el de tu sistema.</p>
+
+<div id="release" data-none="No hay una versión publicada para listar. Compila desde el código fuente más abajo, o sigue la página de versiones." data-loading="Buscando la última versión…" data-latest="Última versión" data-checksums="Sumas de verificación (SHA-256)" data-yours="Tu sistema" data-fail="No se pudo leer la lista de versiones. Usa la página de versiones." >
+  <p id="release-status" class="note-line">No hay una versión publicada para listar. Compila desde el código fuente más abajo, o sigue <a href="https://github.com/GermanDZ/gambeta/releases">la página de versiones</a>.</p>
+  <div id="release-assets" class="cards"></div>
+</div>
+
+<p><a class="btn" href="https://github.com/GermanDZ/gambeta/releases">Todas las versiones en GitHub</a></p>
+<p class="small">Tu navegador le pide a GitHub la lista de arriba cuando abre la página. Si prefieres que no lo haga, usa la página de versiones o compila desde el código fuente.</p>
+
+<h2>Sistemas</h2>
+<table>
+ <tr><th>Sistema</th><th>Arquitecturas</th><th>Notas</th></tr>
+ <tr><td>macOS</td><td>Apple silicon (arm64), Intel (amd64)</td><td>Sin firmar ni notarizar. Clic derecho, Abrir, y confirmas una vez.</td></tr>
+ <tr><td>Linux</td><td>amd64, arm64</td><td>Configura solo el proxy del sistema en escritorios de la familia GNOME. En otros usa el modo manual.</td></tr>
+ <tr><td>Windows</td><td>amd64, arm64</td><td>Sin firmar, así que SmartScreen puede avisar. Elige Más información y después Ejecutar de todas formas.</td></tr>
+</table>
+
+<h2>Verifica la descarga</h2>
+<p>Cada versión trae un archivo <code>SHA256SUMS</code>. Compara con lo que descargaste:</p>
+<pre><code>shasum -a 256 -c SHA256SUMS --ignore-missing</code></pre>
+
+<h2>Compilar desde el código fuente</h2>
+<p>Hace falta Go 1.26 o posterior, <code>make</code> y <code>git</code>.</p>
+<pre><code>git clone https://github.com/GermanDZ/gambeta.git
+cd gambeta
+make build
+bin/gambeta</code></pre>
+<p>Después lee el <a href="/es/manual/">manual</a>. Para quitar Gambeta, ejecuta <code>gambeta off</code> y borra el archivo y su carpeta de estado.</p>
+</div>
+</main>
+<footer class="foot">
+  <p>Gambeta es software libre, licencia MIT. Este sitio no usa cookies y guarda una sola cosa en tu navegador, el tema que elijas.</p>
+  <p><a href="https://github.com/GermanDZ/gambeta">Código fuente</a> · <a href="https://github.com/GermanDZ/gambeta/issues">Informar un problema</a> · <a href="https://github.com/GermanDZ/gambeta/blob/main/LICENSE">MIT</a></p>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

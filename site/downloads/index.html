@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downloads · Gambeta</title>
+<meta name="description" content="Download Gambeta for macOS, Linux and Windows, or build it from source.">
+<link rel="alternate" hreflang="en" href="https://gambeta.germandz.com/downloads/"><link rel="alternate" hreflang="es" href="https://gambeta.germandz.com/es/downloads/"><link rel="alternate" hreflang="x-default" href="https://gambeta.germandz.com/downloads/"><link rel="canonical" href="https://gambeta.germandz.com/downloads/">
+<meta property="og:title" content="Downloads · Gambeta">
+<meta property="og:description" content="Download Gambeta for macOS, Linux and Windows, or build it from source.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem("gambeta-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="midnight";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/themes.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Gambeta</a>
+  <nav class="main-nav" aria-label="Main"><a href="/">Home</a><a href="/manual/">Manual</a><a href="/tech/">Technical docs</a><a href="/downloads/" aria-current="page">Downloads</a><a href="https://github.com/GermanDZ/gambeta">GitHub</a></nav>
+  <div class="tools">
+    <a class="lang" href="/es/downloads/" hreflang="es" lang="es">Español</a>
+    <details class="themes"><summary>Theme</summary><div class="menu" role="group" aria-label="Theme"><button type="button" data-theme-set="calm">Calm</button><button type="button" data-theme-set="midnight">Midnight</button><button type="button" data-theme-set="nerdy">Control room</button><button type="button" data-theme-set="terminal">Terminal</button></div></details>
+  </div>
+</header>
+<main id="main" class="">
+
+<div class="content">
+<h1>Downloads</h1>
+<p class="lead">Gambeta is a single file. Pick the one for your system.</p>
+
+<div id="release" data-none="There's no published release to list. Build from source below, or watch the releases page." data-loading="Looking for the latest release…" data-latest="Latest release" data-checksums="Checksums (SHA-256)" data-yours="Your system" data-fail="Couldn't read the list of releases. Use the releases page instead.">
+  <p id="release-status" class="note-line">There's no published release to list. Build from source below, or watch <a href="https://github.com/GermanDZ/gambeta/releases">the releases page</a>.</p>
+  <div id="release-assets" class="cards"></div>
+</div>
+
+<p><a class="btn" href="https://github.com/GermanDZ/gambeta/releases">All releases on GitHub</a></p>
+<p class="small">Your browser asks GitHub for the list above when the page opens. If you'd rather it didn't, use the releases page or build from source.</p>
+
+<h2>Systems</h2>
+<table>
+ <tr><th>System</th><th>Architectures</th><th>Notes</th></tr>
+ <tr><td>macOS</td><td>Apple silicon (arm64), Intel (amd64)</td><td>Unsigned and not notarized. Right-click, Open, and confirm once.</td></tr>
+ <tr><td>Linux</td><td>amd64, arm64</td><td>It sets the system proxy by itself on GNOME-family desktops. Elsewhere use manual mode.</td></tr>
+ <tr><td>Windows</td><td>amd64, arm64</td><td>Unsigned, so SmartScreen may warn. Choose More info, then Run anyway.</td></tr>
+</table>
+
+<h2>Check your download</h2>
+<p>Each release has a <code>SHA256SUMS</code> file. Compare it with what you downloaded:</p>
+<pre><code>shasum -a 256 -c SHA256SUMS --ignore-missing</code></pre>
+
+<h2>Build from source</h2>
+<p>You need Go 1.26 or later, <code>make</code> and <code>git</code>.</p>
+<pre><code>git clone https://github.com/GermanDZ/gambeta.git
+cd gambeta
+make build
+bin/gambeta</code></pre>
+<p>Then read the <a href="/manual/">manual</a>. To remove Gambeta, run <code>gambeta off</code> and delete the file and its state folder.</p>
+</div>
+</main>
+<footer class="foot">
+  <p>Gambeta is free software, MIT license. This site sets no cookies and keeps one thing in your browser, the theme you pick.</p>
+  <p><a href="https://github.com/GermanDZ/gambeta">Source code</a> · <a href="https://github.com/GermanDZ/gambeta/issues">Report a problem</a> · <a href="https://github.com/GermanDZ/gambeta/blob/main/LICENSE">MIT</a></p>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

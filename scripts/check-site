@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Checks the project site (site/): every English page has a Spanish twin, every
+# local link and asset exists, nothing loads from another origin, and every
+# theme the menu offers is defined in themes.css.
+set -euo pipefail
+cd "$(dirname "$0")/../site"
+fail=0
+say() { echo "check-site: $*" >&2; fail=1; }
+
+[ -f CNAME ] || say "CNAME missing"
+for f in $(find . -name index.html -not -path './es/*' | sort); do
+	[ -f "es/${f#./}" ] || say "no Spanish twin for $f"
+done
+for f in $(find es -name index.html | sort); do
+	[ -f "${f#es/}" ] || say "no English twin for $f"
+done
+
+for f in $(find . -name '*.html' | sort); do
+	# Local links and assets must exist.
+	for ref in $(grep -oE '(href|src)="/[^"#?]*' "$f" | sed -E 's/^(href|src)="//' | sort -u); do
+		p=".$ref"
+		case "$ref" in */) p="${p}index.html" ;; esac
+		[ -f "$p" ] || say "$f: $ref does not exist"
+	done
+	# Nothing is loaded from another origin (links the reader may follow are fine).
+	if grep -qE '<(script|img|iframe)[^>]+src="https?:|<link[^>]+rel="stylesheet"[^>]+href="https?:' "$f"; then
+		say "$f loads something from another origin"
+	fi
+	grep -q '<html lang="\(en\|es\)"' "$f" || say "$f has no lang"
+done
+
+for t in $(grep -oE 'data-theme-set="[a-z]+"' index.html | sed -E 's/.*="//;s/"//' | sort -u); do
+	grep -q "data-theme=\"$t\"" assets/themes.css || say "theme $t is offered but not defined"
+	grep -q "\"$t\"" assets/site.js || say "theme $t is not in site.js"
+done
+exit "$fail"
