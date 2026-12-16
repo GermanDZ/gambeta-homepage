@@ -25,7 +25,7 @@
   </div>
 </header>
 <main id="main" class="with-toc">
-<nav class="toc" aria-label="En esta página"><ul><li><a href="#start">Iniciarlo</a></li><li><a href="#stop">Detenerlo y dejar todo en su lugar</a></li><li><a href="#page">La página</a></li><li><a href="#friend">Conectar a un amigo</a></li><li><a href="#guard">Guard activado y desactivado</a></li><li><a href="#tui">Vista de terminal</a></li><li><a href="#probe">Medir un día de partido</a></li><li><a href="#folder">Dónde guarda las cosas</a></li><li><a href="#trouble">Problemas comunes</a></li></ul></nav>
+<nav class="toc" aria-label="En esta página"><ul><li><a href="#start">Iniciarlo</a></li><li><a href="#stop">Detenerlo y dejar todo en su lugar</a></li><li><a href="#page">La página</a></li><li><a href="#friend">Conectar a un amigo</a></li><li><a href="#guard">Guard activado y desactivado</a></li><li><a href="#tui">Vista de terminal</a></li><li><a href="#probe">Medir un día de partido</a></li><li><a href="#folder">Dónde guarda las cosas</a></li><li><a href="#apps">La terminal y otras aplicaciones</a></li><li><a href="#trouble">Problemas comunes</a></li></ul></nav>
 <div class="content">
 <h1>Manual</h1>
 <p class="lead">Los comandos van en una terminal: Terminal en macOS, una consola en Linux, PowerShell en Windows. Todo lo que está aquí está hecho y funciona como se describe.</p>
@@ -89,6 +89,10 @@ gambeta probe --summary                              # cuándo no respondió cad
 <h2 id="folder">Dónde guarda las cosas</h2>
 <p>Una sola carpeta: <code>$GAMBETA_HOME</code> si la has definido; si no, una carpeta <code>.gambeta</code> junto al programa si existe (modo portable, útil en un pendrive); si no, <code>~/.gambeta</code>. Ahí están la clave WireGuard, el par, los ajustes, el registro de desvíos y la copia de tu configuración de proxy. La configuración de proxy del sistema es lo único que Gambeta cambia fuera de esa carpeta.</p>
 
+<h2 id="apps">La terminal y otras aplicaciones</h2>
+<p>Los navegadores siguen el proxy del sistema que pone Gambeta. <code>curl</code>, <code>git</code>, <code>gh</code>, <code>ssh</code>, los gestores de paquetes y muchas otras herramientas no, así que para ellas un sitio bloqueado sigue bloqueado. Puedes apuntarlas a mano al proxy de Gambeta, <code>127.0.0.1:18080</code>, para un comando o de forma permanente, en macOS, Linux y Windows.</p>
+<p><a href="/es/manual/apps/">La terminal, GitHub y otras aplicaciones</a> tiene las recetas: un envoltorio de un comando para zsh, bash, fish, PowerShell y cmd, curl, <code>gh</code>, git por HTTPS y SSH, GitHub Desktop, VS Code, gestores de paquetes y lo que no puede pasar.</p>
+
 <h2 id="trouble">Problemas comunes</h2>
 <table>
  <tr><th>Ves</th><th>Qué hacer</th></tr>
@@ -97,6 +101,7 @@ gambeta probe --summary                              # cuándo no respondió cad
  <tr><td><code>127.0.0.1:18080 in use</code></td><td>Otro programa tiene el puerto. Pasa <code>--proxy-port 0</code> o un puerto libre.</td></tr>
  <tr><td>Arranca en modo manual</td><td>El sistema ya tenía un proxy que no debe pisar, o algo en la red inspecciona el HTTPS (común en portátiles de trabajo). Lee la línea que imprime. Configura el proxy a mano, o usa <code>--force-system-proxy</code> si la configuración es tuya para pisar.</td></tr>
  <tr><td>Un sitio bloqueado no se rescata</td><td>Mira la página. Hace falta Guard activado, un par, y el Gambeta de tu amigo corriendo con <code>exit on</code> y su puerto UDP alcanzable.</td></tr>
+ <tr><td>Un sitio bloqueado funciona en el navegador pero no en <code>curl</code>, <code>git</code> u otra aplicación</td><td>Esa aplicación ignora el proxy del sistema. Mira <a href="/es/manual/apps/">la terminal, GitHub y otras aplicaciones</a>.</td></tr>
  <tr><td>macOS no deja abrir el programa</td><td>Las compilaciones están sin firmar. Clic derecho en el archivo, Abrir y confirmar, o ejecuta <code>xattr -d com.apple.quarantine gambeta</code>.</td></tr>
 </table>
 <p>¿Sigue sin funcionar? <a href="https://github.com/GermanDZ/gambeta/issues">Abre una incidencia</a>.</p>

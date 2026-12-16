@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual: the terminal, GitHub and other apps · Gambeta</title>
+<meta name="description" content="How to send curl, git, gh, ssh, package managers and other apps that ignore the system proxy through Gambeta, on macOS, Linux and Windows.">
+<link rel="alternate" hreflang="en" href="https://gambeta.germandz.com/manual/apps/"><link rel="alternate" hreflang="es" href="https://gambeta.germandz.com/es/manual/apps/"><link rel="alternate" hreflang="x-default" href="https://gambeta.germandz.com/manual/apps/"><link rel="canonical" href="https://gambeta.germandz.com/manual/apps/">
+<meta property="og:title" content="Manual: the terminal, GitHub and other apps · Gambeta">
+<meta property="og:description" content="How to send curl, git, gh, ssh, package managers and other apps that ignore the system proxy through Gambeta, on macOS, Linux and Windows.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem("gambeta-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="midnight";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/themes.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Gambeta</a>
+  <nav class="main-nav" aria-label="Main"><a href="/">Home</a><a href="/manual/" aria-current="page">Manual</a><a href="/tech/">Technical docs</a><a href="/downloads/">Downloads</a><a href="https://github.com/GermanDZ/gambeta">GitHub</a></nav>
+  <div class="tools">
+    <a class="lang" href="/es/manual/apps/" hreflang="es" lang="es">Español</a>
+    <details class="themes"><summary>Theme</summary><div class="menu" role="group" aria-label="Theme"><button type="button" data-theme-set="calm">Calm</button><button type="button" data-theme-set="midnight">Midnight</button><button type="button" data-theme-set="nerdy">Control room</button><button type="button" data-theme-set="terminal">Terminal</button></div></details>
+  </div>
+</header>
+<main id="main" class="with-toc">
+<nav class="toc" aria-label="On this page"><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#one-command-at-a-time">One command at a time</a></li><li><a href="#curl">curl</a></li><li><a href="#github-gh-git-and-the-apps">GitHub: gh, git and the apps</a></li><li><a href="#other-apps">Other apps</a></li><li><a href="#notes-per-system">Notes per system</a></li><li><a href="#be-kind-to-your-friends-exits">Be kind to your friends' exits</a></li></ul></nav>
+<div class="content">
+<p><a href="/manual/">← Back to the manual</a></p>
+<h1>The terminal, GitHub and other apps</h1>
+<p class="lead">Gambeta points the <strong>system proxy</strong> at itself, and browsers follow it. Most command-line tools and many apps don't: <code>curl</code>, <code>git</code>, <code>gh</code>, <code>ssh</code>, <code>npm</code>, <code>pip</code> and friends ignore the system proxy and go straight out, so a blocked IP stays blocked for them. This page shows how to send each of them through Gambeta by hand, on <strong>macOS, Linux and Windows</strong>.</p>
+<p>Everything here uses what is <strong>built</strong>: the local proxy on <code>127.0.0.1:18080</code>, one port that speaks both HTTP (<code>CONNECT</code>) and SOCKS5 (<a href="https://github.com/GermanDZ/gambeta/blob/main/docs/how-it-works/proxy.md">Local proxy</a>). Nothing on this page needs admin rights, except where it says so. Sending <em>every</em> app through Gambeta without configuring each one is the whole-device mode, which is <strong>planned</strong> and opt-in.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p><strong>The address.</strong> The proxy is <code>127.0.0.1:18080</code> unless you started Gambeta with <code>--proxy-port</code>. Gambeta prints it on its second line, <code>gambeta: proxy 127.0.0.1:18080</code>, and the local page shows it. The examples below use 18080; change it if yours differs.</p>
+<p><strong>Send the hostname, not an IP.</strong> This matters more than anything else on the page. Guard decides whether a site is blocked partly by checking the site's certificate on port 443, and it can only check a certificate for a name (<a href="https://github.com/GermanDZ/gambeta/blob/main/docs/how-it-works/guard.md#the-certificate-check-on-port-443">Guard</a>). Some ISPs (Digi, for one) answer a blocked IP themselves, so the connection <em>looks</em> fine at the TCP level; only the certificate shows the block. So:</p>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Sends</th>
+<th>Guard can detect an ISP answering for the site</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http://127.0.0.1:18080</code> (HTTP proxy, <code>CONNECT host:443</code>)</td>
+<td>the name</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>socks5h://127.0.0.1:18080</code> (SOCKS5, remote DNS)</td>
+<td>the name</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>socks5://127.0.0.1:18080</code> (SOCKS5, local DNS)</td>
+<td>an IP</td>
+<td><strong>no</strong>: only blocks that drop or reset the connection</td>
+</tr>
+</tbody>
+</table>
+<p>The HTTP form is the safest default: almost every tool on every system understands it. With <code>gambeta use &lt;cc&gt;</code> on, the name also lets the exit resolve it in its own country (<a href="https://github.com/GermanDZ/gambeta/blob/main/docs/how-it-works/exits.md">Exits and Use</a>).</p>
+<p><strong>Proxy settings have no fallback.</strong> The system proxy uses a PAC file ending in <code>; DIRECT</code>, so a browser goes direct when Gambeta isn't running. A proxy you set in an environment variable or a tool's config has no such fallback: with Gambeta stopped, the tool fails with "connection refused" on <code>127.0.0.1:18080</code>. That is why this page prefers per-command settings and a small wrapper over permanent ones. If you do set something permanently, undo it when you uninstall Gambeta.</p>
+<p><strong>Only TCP.</strong> The proxy carries TCP connections. UDP (games, voice calls, DNS queries, HTTP/3) can't go through it.</p>
+<p><strong>Check it's going through.</strong> <code>curl -sv -x http://127.0.0.1:18080 https://example.com -o /dev/null</code> (on Windows, <code>curl.exe … -o NUL</code>) shows <code>Connected to 127.0.0.1 port 18080</code> and <code>CONNECT tunnel established</code>. The page and <code>gambeta tui</code> count the bytes each route carried, direct and through a friend; a site Guard rerouted appears in the page's list of sites saved today.</p>
+<h2 id="one-command-at-a-time">One command at a time</h2>
+<p>Most tools read the variables <code>HTTPS_PROXY</code>, <code>HTTP_PROXY</code>, <code>ALL_PROXY</code> and <code>NO_PROXY</code>. On macOS and Linux their case matters and tools disagree (curl reads only the lowercase <code>http_proxy</code>), so set both; on Windows variable names have no case. Setting them for one command only covers nearly everything on this page, with nothing left behind.</p>
+<h3 id="zsh-and-bash-macos-linux-git-bash-and-wsl-on-windows">zsh and bash (macOS, Linux, Git Bash and WSL on Windows)</h3>
+<p>In <code>~/.zshrc</code> or <code>~/.bashrc</code>:</p>
+<pre class="sh"><code># Run one command through Gambeta: gb gh pr list, gb curl https://…, gb brew upgrade
+gb() {
+  local p=http://127.0.0.1:18080
+  HTTPS_PROXY=$p https_proxy=$p HTTP_PROXY=$p http_proxy=$p \
+  ALL_PROXY=$p all_proxy=$p \
+  NO_PROXY=localhost,127.0.0.1,::1 no_proxy=localhost,127.0.0.1,::1 \
+  NODE_USE_ENV_PROXY=1 \
+  &quot;$@&quot;
+}</code></pre>
+<p>To use Gambeta for every new terminal, but only if it is running when the terminal opens:</p>
+<pre class="sh"><code>if nc -z 127.0.0.1 18080 2&gt;/dev/null; then
+  export HTTPS_PROXY=http://127.0.0.1:18080 https_proxy=http://127.0.0.1:18080 \
+         HTTP_PROXY=http://127.0.0.1:18080  http_proxy=http://127.0.0.1:18080 \
+         NO_PROXY=localhost,127.0.0.1,::1    no_proxy=localhost,127.0.0.1,::1
+fi</code></pre>
+<p>The check runs once, when the shell starts: stop Gambeta and that terminal's tools fail until you <code>unset HTTPS_PROXY https_proxy HTTP_PROXY http_proxy</code> or open a new one. (WSL is a separate machine on the network: see <a href="#linux">Linux</a>.)</p>
+<h3 id="fish">fish</h3>
+<p>In <code>~/.config/fish/functions/gb.fish</code>:</p>
+<pre class="fish"><code>function gb
+    set -l p http://127.0.0.1:18080
+    env HTTPS_PROXY=$p https_proxy=$p HTTP_PROXY=$p http_proxy=$p \
+        ALL_PROXY=$p all_proxy=$p \
+        NO_PROXY=localhost,127.0.0.1,::1 no_proxy=localhost,127.0.0.1,::1 \
+        NODE_USE_ENV_PROXY=1 $argv
+end</code></pre>
+<h3 id="powershell-windows-or-powershell-on-macos-and-linux">PowerShell (Windows, or PowerShell on macOS and Linux)</h3>
+<p>In your profile (<code>notepad $PROFILE</code>):</p>
+<pre class="powershell"><code># Run one command through Gambeta: gb gh pr list, gb curl.exe https://…, gb git push
+function gb {
+    $set = @{
+        HTTPS_PROXY = &#39;http://127.0.0.1:18080&#39;; HTTP_PROXY = &#39;http://127.0.0.1:18080&#39;
+        ALL_PROXY = &#39;http://127.0.0.1:18080&#39;;   NO_PROXY = &#39;localhost,127.0.0.1,::1&#39;
+        NODE_USE_ENV_PROXY = &#39;1&#39;
+    }
+    $saved = @{}
+    foreach ($n in $set.Keys) { $saved[$n] = [Environment]::GetEnvironmentVariable($n); Set-Item &quot;env:$n&quot; $set[$n] }
+    try {
+        $cmd, $rest = $args
+        &amp; $cmd @rest
+    } finally {
+        foreach ($n in $saved.Keys) {
+            if ($null -eq $saved[$n]) { Remove-Item &quot;env:$n&quot; -ErrorAction SilentlyContinue } else { Set-Item &quot;env:$n&quot; $saved[$n] }
+        }
+    }
+}</code></pre>
+<p>The variables are set in the PowerShell window, the command runs, and they are put back as they were, even when the command fails. For the rest of one window instead: <code>$env:HTTPS_PROXY = 'http://127.0.0.1:18080'; $env:HTTP_PROXY = $env:HTTPS_PROXY</code>.</p>
+<h3 id="cmdexe">cmd.exe</h3>
+<p>For the rest of one window: <code>set HTTPS_PROXY=http://127.0.0.1:18080</code> and <code>set HTTP_PROXY=http://127.0.0.1:18080</code>. Closing the window forgets them.</p>
+<h2 id="curl">curl</h2>
+<pre class="sh"><code>curl -x http://127.0.0.1:18080 https://example.com/           # HTTP proxy: sends the name
+curl -x socks5h://127.0.0.1:18080 https://example.com/        # SOCKS5 with remote DNS: sends the name
+curl --socks5-hostname 127.0.0.1:18080 https://example.com/   # the same, older spelling
+https_proxy=http://127.0.0.1:18080 curl https://example.com/  # from the environment (macOS, Linux)</code></pre>
+<ul>
+<li>Avoid <code>--socks5</code> and <code>socks5://</code>: curl resolves the name itself and sends only the IP (see above).</li>
+<li>curl ignores an uppercase <code>HTTP_PROXY</code> for <code>http://</code> URLs (a security rule of its own); use <code>http_proxy</code>, or <code>-x</code>.</li>
+<li><code>NO_PROXY</code> wins even over <code>-x</code>: if yours lists a host, curl goes direct to it. <code>--noproxy ''</code> overrides that for one call.</li>
+<li>For a permanent setting, <code>proxy = "http://127.0.0.1:18080"</code> in <code>~/.curlrc</code> (on Windows <code>%APPDATA%\_curlrc</code>) works, with the no-fallback caveat above.</li>
+<li><code>curl --http3</code> can't use the proxy: HTTP/3 is UDP.</li>
+<li><strong>Windows:</strong> Windows 10 and 11 ship the real curl as <code>curl.exe</code>, and the flags above work the same. In Windows PowerShell 5.1, plain <code>curl</code> is an alias for <code>Invoke-WebRequest</code>, which takes different flags: type <code>curl.exe</code>, or use <code>Invoke-WebRequest https://example.com -Proxy http://127.0.0.1:18080</code>.</li>
+</ul>
+<h2 id="github-gh-git-and-the-apps">GitHub: <code>gh</code>, git and the apps</h2>
+<h3 id="gh"><code>gh</code></h3>
+<p><code>gh</code> reads <code>HTTPS_PROXY</code> (and <code>NO_PROXY</code>) on every system:</p>
+<pre class="sh"><code>HTTPS_PROXY=http://127.0.0.1:18080 gh pr list
+gb gh repo clone owner/repo      # the git it starts inherits the variables too</code></pre>
+<p><code>gh</code> has no proxy setting of its own; the variable, or the <code>gb</code> wrapper in your shell, is the way.</p>
+<h3 id="git-over-https">git over HTTPS</h3>
+<p>git reads <code>https_proxy</code> (<code>HTTPS_PROXY</code> on Windows), or its own <code>http.proxy</code> setting, the same on every system:</p>
+<pre class="sh"><code>git -c http.proxy=http://127.0.0.1:18080 push                 # one command
+git config --global http.https://github.com.proxy http://127.0.0.1:18080   # github.com only, permanent
+git config --global --unset http.https://github.com.proxy                  # undo</code></pre>
+<p>The second form applies only to <code>https://github.com/…</code> remotes and stays until you remove it: with Gambeta stopped, those pushes fail ("Failed to connect to 127.0.0.1 port 18080"). Per command, or <code>gb git push</code>, is the safer habit.</p>
+<p><strong>Prefer HTTPS remotes when your ISP blocks GitHub's addresses.</strong> They use port 443, where Guard checks the certificate.</p>
+<h3 id="git-over-ssh">git over SSH</h3>
+<p>SSH doesn't read the proxy variables. It needs a <code>ProxyCommand</code>: a small program that opens the connection through the proxy.</p>
+<p><strong>For one command</strong>, on any system, through git's <code>GIT_SSH_COMMAND</code>:</p>
+<pre class="sh"><code># macOS, Linux
+GIT_SSH_COMMAND=&#39;ssh -o ProxyCommand=&quot;nc -X 5 -x 127.0.0.1:18080 %h %p&quot;&#39; git push</code></pre>
+<pre class="powershell"><code># Windows, PowerShell, with Git for Windows
+$env:GIT_SSH_COMMAND = &#39;ssh -o ProxyCommand=&quot;connect -S 127.0.0.1:18080 %h %p&quot;&#39;; git push; Remove-Item env:GIT_SSH_COMMAND</code></pre>
+<p><strong>Always, while Gambeta is running</strong>, in <code>~/.ssh/config</code> on macOS and Linux:</p>
+<pre><code>Match host github.com exec &quot;nc -z 127.0.0.1 18080 2&gt;/dev/null&quot;
+  ProxyCommand nc -X 5 -x 127.0.0.1:18080 %h %p</code></pre>
+<p>The <code>Match … exec</code> line checks that the port answers before each connection, so with Gambeta stopped SSH goes direct.</p>
+<p>The program behind <code>ProxyCommand</code> differs per system:</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>ProxyCommand</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td><code>nc -X 5 -x 127.0.0.1:18080 %h %p</code></td>
+<td>the <code>nc</code> that comes with macOS. Use <code>-X 5</code> (SOCKS5): its <code>-X connect</code> rejects the proxy's <code>HTTP/1.1 200 Connection established</code> reply with "Proxy error"</td>
+</tr>
+<tr>
+<td>Debian, Ubuntu</td>
+<td><code>nc -X 5 -x 127.0.0.1:18080 %h %p</code></td>
+<td>needs OpenBSD netcat (<code>apt install netcat-openbsd</code>, usually the default <code>nc</code>)</td>
+</tr>
+<tr>
+<td>Fedora, Arch, others with Nmap's <code>ncat</code></td>
+<td><code>ncat --proxy 127.0.0.1:18080 --proxy-type socks5 %h %p</code></td>
+<td>Fedora's <code>nc</code> is <code>ncat</code>; on Arch, <code>openbsd-netcat</code> gives the <code>nc -X 5</code> form</td>
+</tr>
+<tr>
+<td>Windows, Git for Windows</td>
+<td><code>connect -S 127.0.0.1:18080 %h %p</code></td>
+<td><code>connect.exe</code> ships with Git for Windows, so it works as is in git's own ssh and Git Bash</td>
+</tr>
+<tr>
+<td>Windows, the built-in OpenSSH</td>
+<td><code>"C:\Program Files\Git\mingw64\bin\connect.exe" -S 127.0.0.1:18080 %h %p</code></td>
+<td>the same <code>connect.exe</code>, by its full path, in <code>%USERPROFILE%\.ssh\config</code></td>
+</tr>
+</tbody>
+</table>
+<p>On Windows, leave out the <code>Match … exec</code> line (there is no <code>nc -z</code>): put the <code>ProxyCommand</code> under a <code>Host github.com</code> block while you need it and remove it afterwards, or use the per-command form above.</p>
+<p><code>ssh -T git@github.com</code> through it answers <code>Hi &lt;you&gt;!</code> (or <code>Permission denied (publickey)</code> without a key, which still proves the connection got there).</p>
+<p><strong>The limit:</strong> port 22 has no certificate to check. Guard reroutes SSH when the ISP's block drops or resets the connection, but <strong>not</strong> when the ISP answers the blocked IP itself. HTTPS remotes don't have that limit. (GitHub's SSH on port 443, <code>ssh.github.com</code>, doesn't help either: it is SSH, not TLS, so there is still no certificate to check.)</p>
+<h3 id="github-desktop-vs-code-and-other-github-apps">GitHub Desktop, VS Code and other GitHub apps</h3>
+<ul>
+<li><strong>GitHub Desktop</strong> (macOS, Windows) follows the system proxy, and so Gambeta's PAC, for its own requests. If its pushes and pulls fail while the app itself works, give git the setting above (<code>http.https://github.com.proxy</code>), which Desktop's git also reads.</li>
+<li><strong>VS Code</strong> follows the system proxy by default (<code>"http.proxySupport": "override"</code>), so its GitHub sign-in, Copilot and extensions go through Gambeta with no change wherever Gambeta can set the system proxy. On a Linux desktop it can't (see <a href="#linux">Linux</a>), set <code>"http.proxy": "http://127.0.0.1:18080"</code> in VS Code's settings. Its built-in git runs the git on your machine: the git settings above apply. A remote container or WSL has its own network: see <a href="#what-cant-go-through">What can't go through</a>.</li>
+<li><strong>JetBrains IDEs</strong>: Settings → Appearance &amp; Behavior → System Settings → HTTP Proxy → Auto-detect proxy settings (follows the system's PAC), or Manual proxy configuration → HTTP, <code>127.0.0.1</code>, <code>18080</code>.</li>
+</ul>
+<h2 id="other-apps">Other apps</h2>
+<h3 id="tools-that-read-the-proxy-variables">Tools that read the proxy variables</h3>
+<p>These go through Gambeta with the <code>gb</code> wrapper, or the variables set by hand, on every system:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wget</code></td>
+<td>reads <code>https_proxy</code> / <code>http_proxy</code></td>
+</tr>
+<tr>
+<td>Homebrew, <code>pip</code>, <code>uv</code>, <code>cargo</code>, <code>go get</code> / Go modules, <code>gem</code>, <code>composer</code></td>
+<td>read the variables; <code>pip</code> also takes <code>--proxy http://127.0.0.1:18080</code></td>
+</tr>
+<tr>
+<td><code>npm</code>, <code>pnpm</code>, <code>yarn</code></td>
+<td>read the variables; a permanent <code>npm config set proxy …</code> / <code>https-proxy …</code> has no fallback</td>
+</tr>
+<tr>
+<td>Python's <code>urllib</code> and <code>requests</code></td>
+<td>read the variables</td>
+</tr>
+<tr>
+<td>Programs written in Go (<code>gh</code>, <code>terraform</code>, <code>kubectl</code>, …)</td>
+<td>read the variables; Go skips the proxy for <code>localhost</code> and loopback by itself</td>
+</tr>
+<tr>
+<td>Node.js <code>fetch</code> and <code>http</code></td>
+<td>only with <code>NODE_USE_ENV_PROXY=1</code> (Node 24, and recent Node 22); the wrappers set it</td>
+</tr>
+<tr>
+<td>Scoop (Windows)</td>
+<td><code>scoop config proxy 127.0.0.1:18080</code>, permanent; <code>scoop config rm proxy</code> to undo</td>
+</tr>
+</tbody>
+</table>
+<p>Package managers that need admin or root are under <a href="#notes-per-system">Notes per system</a>.</p>
+<h3 id="apps-with-a-proxy-setting-of-their-own">Apps with a proxy setting of their own</h3>
+<p>Point them at <code>127.0.0.1:18080</code>, as an HTTP or SOCKS5 proxy:</p>
+<ul>
+<li><strong>Firefox</strong> may use its own setting rather than the system's: Settings → Network Settings → "Use system proxy settings" follows Gambeta's PAC. For SOCKS5 by hand, also tick "Proxy DNS when using SOCKS v5", or Firefox sends IPs.</li>
+<li><strong>Telegram, Thunderbird</strong> and similar: SOCKS5 or HTTP, <code>127.0.0.1</code>, <code>18080</code>, no username or password.</li>
+<li><strong>Java programs</strong>: <code>-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=18080 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=18080</code>.</li>
+<li><strong>Chromium and Electron apps</strong> (Slack, Discord, Spotify and others) usually follow the system proxy already. Many also take <code>--proxy-server=127.0.0.1:18080</code> on the command line.</li>
+</ul>
+<h3 id="apps-with-no-proxy-support">Apps with no proxy support</h3>
+<p>Some apps open their own connections and offer no setting at all, or use UDP: many games, voice and video calls, some streaming apps. Gambeta can't reach them in userspace. Tools that force a program's connections through a SOCKS proxy exist (<code>proxychains-ng</code> on macOS and Linux, with <code>proxy_dns</code> on so it sends names, for one), but they are not part of Gambeta, are not tested with it, and on macOS don't work on the system's own programs. The real answer is the planned whole-device mode.</p>
+<h3 id="what-cant-go-through">What can't go through</h3>
+<ul>
+<li><strong>Containers, virtual machines and WSL.</strong> The proxy listens on loopback only and refuses any other address, by design (<a href="https://github.com/GermanDZ/gambeta/blob/main/docs/security.md#the-local-proxy">Security</a>). <code>127.0.0.1</code> inside a container or VM is the container itself, so Docker builds, remote containers and WSL 2 in its default network mode can't use it. <code>docker pull</code> is made by the Docker daemon, not your shell: your variables don't reach it, and on macOS and Windows the daemon runs in a VM of its own.</li>
+<li><strong>Another machine on your network.</strong> Same reason: only programs on this computer can use the proxy.</li>
+<li><strong>Mail out on port 25</strong>: every exit refuses it, and an exit's owner may refuse more ports (<a href="https://github.com/GermanDZ/gambeta/blob/main/docs/how-it-works/exits.md">Exits</a>).</li>
+</ul>
+<h2 id="notes-per-system">Notes per system</h2>
+<h3 id="macos">macOS</h3>
+<ul>
+<li>Gambeta sets the system proxy itself (every enabled network service), so Safari, Chrome, GitHub Desktop, VS Code and most apps from the App Store follow it with no change (<a href="https://github.com/GermanDZ/gambeta/blob/main/docs/how-it-works/system-proxy.md#per-os-backends">System proxy</a>).</li>
+<li>Terminal tools don't: use the zsh <code>gb</code> wrapper (zsh is the default shell).</li>
+<li><code>nc</code> is there already: use <code>-X 5</code>, not <code>-X connect</code> (see <a href="#git-over-ssh">git over SSH</a>).</li>
+<li>Apps you start from a terminal inherit its variables; apps from the Dock and Spotlight don't, and follow the system proxy instead.</li>
+</ul>
+<h3 id="linux">Linux</h3>
+<ul>
+<li><strong>Desktops.</strong> On GNOME, Unity, Cinnamon and Budgie, Gambeta sets the system proxy itself (<code>gsettings</code>), and apps that read it (Chrome and Chromium, GNOME apps, VS Code) follow it. On KDE and every other desktop it can't: it runs in manual mode and says so (<a href="https://github.com/GermanDZ/gambeta/blob/main/docs/how-it-works/system-proxy.md#manual-mode">System proxy</a>). There, set the proxy by hand: on KDE, System Settings → Network → Proxy → "Use manually specified proxy configuration", HTTP and HTTPS proxy <code>127.0.0.1</code> port <code>18080</code>. Don't use Gambeta's PAC address by hand: its port changes at every start. A proxy set by hand has no fallback, so set it back to "No proxy" when Gambeta isn't running.</li>
+<li><strong>Terminal tools</strong>: the bash, zsh or fish wrapper above.</li>
+<li><strong>Apps started from the desktop</strong> don't read your <code>~/.bashrc</code>. Variables for the whole session go in <code>~/.config/environment.d/gambeta.conf</code> (<code>HTTPS_PROXY=http://127.0.0.1:18080</code>, one per line, read at the next login on systemd desktops), with no fallback.</li>
+<li><strong><code>sudo</code> drops your variables.</strong> Pass them on for one command: <code>sudo env https_proxy=http://127.0.0.1:18080 http_proxy=http://127.0.0.1:18080 apt update</code> (apt, dnf and pacman read them). This runs the package manager as root, which reaches <code>127.0.0.1</code> like any other program on the machine.</li>
+<li><strong>Daemons</strong> run outside your session and don't see your variables: <code>snap</code> takes <code>sudo snap set system proxy.https=http://127.0.0.1:18080</code> (permanent; <code>sudo snap unset system proxy.https</code> to undo); the Docker daemon a systemd drop-in with <code>Environment="HTTPS_PROXY=http://127.0.0.1:18080"</code>. Both need root and both stay set after Gambeta stops.</li>
+<li><strong>WSL 2</strong> runs Linux in a VM with its own network: by default, Gambeta running on Windows can't be reached from it at <code>127.0.0.1</code> (see <a href="#what-cant-go-through">What can't go through</a>). With mirrored networking (<code>networkingMode=mirrored</code> under <code>[wsl2]</code> in <code>%USERPROFILE%\.wslconfig</code>) WSL shares Windows' <code>127.0.0.1</code>, and the bash wrapper should work from inside it. Or run Gambeta built for Linux inside WSL, for WSL's own programs, in manual mode.</li>
+</ul>
+<h3 id="windows">Windows</h3>
+<ul>
+<li>Gambeta sets the system proxy itself, the one in Settings → Network &amp; internet → Proxy, so Edge, Chrome, GitHub Desktop, VS Code and most apps follow it (<a href="https://github.com/GermanDZ/gambeta/blob/main/docs/how-it-works/system-proxy.md#per-os-backends">System proxy</a>).</li>
+<li><strong>Some programs and services read a different setting</strong>, WinHTTP's (<code>netsh winhttp show proxy</code>), not the one Gambeta changes. Changing it needs admin, so they stay direct.</li>
+<li><strong>Terminal tools</strong>: the PowerShell <code>gb</code> function, or <code>set</code> in cmd. In Git Bash, the bash wrapper.</li>
+<li><strong>curl</strong>: type <code>curl.exe</code>, not <code>curl</code>, in Windows PowerShell 5.1 (see <a href="#curl">curl</a>).</li>
+<li><strong>SSH</strong>: <code>connect.exe</code> from Git for Windows (see <a href="#git-over-ssh">git over SSH</a>).</li>
+<li><strong>Variables for every new window</strong> (Settings → System → About → Advanced system settings → Environment Variables, or <code>setx HTTPS_PROXY http://127.0.0.1:18080</code>) apply to programs started afterwards and have no fallback: remove them when Gambeta isn't running.</li>
+</ul>
+<h2 id="be-kind-to-your-friends-exits">Be kind to your friends' exits</h2>
+<p>Guard sends a connection through a friend only while its IP is blocked; everything else stays direct. But a big download from a blocked address (a git clone, a package mirror, a container image) does go through a friend's home connection while the block lasts. Each exit can cap its bandwidth and refuse destinations; with <code>gambeta use &lt;cc&gt;</code> on, <em>everything</em> goes through one friend's exit, terminal included. Keep heavy transfers for when you need them.</p>
+
+</div>
+</main>
+<footer class="foot">
+  <p>Gambeta is free software, MIT license. This site sets no cookies and keeps one thing in your browser, the theme you pick.</p>
+  <p><a href="https://github.com/GermanDZ/gambeta">Source code</a> · <a href="https://github.com/GermanDZ/gambeta/issues">Report a problem</a> · <a href="https://github.com/GermanDZ/gambeta/blob/main/LICENSE">MIT</a></p>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

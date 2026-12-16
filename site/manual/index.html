@@ -25,7 +25,7 @@
   </div>
 </header>
 <main id="main" class="with-toc">
-<nav class="toc" aria-label="On this page"><ul><li><a href="#start">Start it</a></li><li><a href="#stop">Stop it and put things back</a></li><li><a href="#page">The page</a></li><li><a href="#friend">Connect a friend</a></li><li><a href="#guard">Guard on and off</a></li><li><a href="#tui">Terminal view</a></li><li><a href="#probe">Measure a match day</a></li><li><a href="#folder">Where it keeps things</a></li><li><a href="#trouble">Troubleshooting</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#start">Start it</a></li><li><a href="#stop">Stop it and put things back</a></li><li><a href="#page">The page</a></li><li><a href="#friend">Connect a friend</a></li><li><a href="#guard">Guard on and off</a></li><li><a href="#tui">Terminal view</a></li><li><a href="#probe">Measure a match day</a></li><li><a href="#folder">Where it keeps things</a></li><li><a href="#apps">The terminal and other apps</a></li><li><a href="#trouble">Troubleshooting</a></li></ul></nav>
 <div class="content">
 <h1>Manual</h1>
 <p class="lead">Commands go in a terminal: Terminal on macOS, a shell on Linux, PowerShell on Windows. Everything here is built and works as described.</p>
@@ -89,6 +89,10 @@ gambeta probe --summary                              # when each address didn't 
 <h2 id="folder">Where it keeps things</h2>
 <p>One folder: <code>$GAMBETA_HOME</code> if you set it, else a <code>.gambeta</code> folder next to the program if there is one (portable mode, handy on a USB stick), else <code>~/.gambeta</code>. It holds the WireGuard key, the peer, the settings, the reroute log and the backup of your proxy setting. The system proxy setting is the only thing Gambeta changes outside that folder.</p>
 
+<h2 id="apps">The terminal and other apps</h2>
+<p>Browsers follow the system proxy Gambeta sets. <code>curl</code>, <code>git</code>, <code>gh</code>, <code>ssh</code>, package managers and many other tools don't, so a blocked site stays blocked for them. You can point them at Gambeta's proxy, <code>127.0.0.1:18080</code>, by hand, one command at a time or for good, on macOS, Linux and Windows.</p>
+<p><a href="/manual/apps/">The terminal, GitHub and other apps</a> has the recipes: a one-command wrapper for zsh, bash, fish, PowerShell and cmd, curl, <code>gh</code>, git over HTTPS and SSH, GitHub Desktop, VS Code, package managers, and what can't go through.</p>
+
 <h2 id="trouble">Troubleshooting</h2>
 <table>
  <tr><th>You see</th><th>What to do</th></tr>
@@ -97,6 +101,7 @@ gambeta probe --summary                              # when each address didn't 
  <tr><td><code>127.0.0.1:18080 in use</code></td><td>Another program has the port. Pass <code>--proxy-port 0</code> or a free port.</td></tr>
  <tr><td>It starts in manual mode</td><td>The system already had a proxy it shouldn't override, or something on the network inspects HTTPS (common on work laptops). Read the line it prints. Set the proxy by hand, or use <code>--force-system-proxy</code> if the setting is yours to override.</td></tr>
  <tr><td>A blocked site isn't rescued</td><td>Check the page. You need Guard on, a peer, and your friend's Gambeta running with <code>exit on</code> and its UDP port reachable.</td></tr>
+ <tr><td>A blocked site works in the browser but not in <code>curl</code>, <code>git</code> or another app</td><td>That app ignores the system proxy. See <a href="/manual/apps/">the terminal, GitHub and other apps</a>.</td></tr>
  <tr><td>macOS refuses to open the program</td><td>The builds are unsigned. Right-click the file, choose Open and confirm, or run <code>xattr -d com.apple.quarantine gambeta</code>.</td></tr>
 </table>
 <p>Still stuck? <a href="https://github.com/GermanDZ/gambeta/issues">Open an issue</a>.</p>
